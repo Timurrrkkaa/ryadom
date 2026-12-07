@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   sendSignInLinkToEmail,
   signInWithEmailAndPassword,
 } from 'firebase/auth';
@@ -9,7 +10,7 @@ import { auth } from '../lib/firebase';
 import { errMsg } from '../lib/errors';
 import { Button, ErrorText, Input, Screen } from '../components/ui';
 
-type Mode = 'login' | 'register' | 'link';
+type Mode = 'login' | 'register' | 'link' | 'reset';
 
 export default function Auth() {
   const [mode, setMode] = useState<Mode>('login');
@@ -27,6 +28,10 @@ export default function Auth() {
     try {
       if (mode === 'login') await signInWithEmailAndPassword(auth, email.trim(), password);
       else if (mode === 'register') await createUserWithEmailAndPassword(auth, email.trim(), password);
+      else if (mode === 'reset') {
+        await sendPasswordResetEmail(auth, email.trim());
+        setInfo('Письмо для сброса пароля отправлено. Проверь почту, в том числе папку «Спам».');
+      }
       else {
         await sendSignInLinkToEmail(auth, email.trim(), { url: window.location.origin + window.location.pathname, handleCodeInApp: true });
         localStorage.setItem('emailForSignIn', email.trim());
@@ -55,6 +60,12 @@ export default function Auth() {
         <p className="text-stone-500">Тихое место для двоих, даже когда вы далеко друг от друга</p>
       </div>
 
+      {mode === 'reset' ? (
+        <div className="text-center">
+          <h2 className="text-lg font-medium">Сброс пароля</h2>
+          <p className="mt-1 text-sm text-stone-500">Пришлём на почту ссылку, чтобы задать новый пароль</p>
+        </div>
+      ) : (
       <div className="grid grid-cols-3 gap-1 rounded-2xl bg-black/5 p-1 text-sm">
         {tabs.map(([m, label]) => (
           <button
@@ -70,10 +81,11 @@ export default function Auth() {
           </button>
         ))}
       </div>
+      )}
 
       <form onSubmit={submit} className="flex flex-col gap-3">
         <Input type="email" required autoComplete="email" placeholder="Почта" value={email} onChange={(e) => setEmail(e.target.value)} />
-        {mode !== 'link' && (
+        {(mode === 'login' || mode === 'register') && (
           <Input
             type="password"
             required
@@ -87,8 +99,18 @@ export default function Auth() {
         <ErrorText>{error}</ErrorText>
         {info && <p className="rounded-2xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800">{info}</p>}
         <Button type="submit" loading={busy}>
-          {mode === 'login' ? 'Войти' : mode === 'register' ? 'Создать аккаунт' : 'Отправить ссылку'}
+          {mode === 'login' ? 'Войти' : mode === 'register' ? 'Создать аккаунт' : mode === 'reset' ? 'Отправить письмо' : 'Отправить ссылку'}
         </Button>
+        {mode === 'login' && (
+          <button type="button" onClick={() => { setMode('reset'); setError(''); setInfo(''); }} className="text-sm text-stone-500 underline-offset-4 active:underline">
+            Забыли пароль?
+          </button>
+        )}
+        {mode === 'reset' && (
+          <button type="button" onClick={() => { setMode('login'); setError(''); setInfo(''); }} className="text-sm text-stone-500">
+            ← Назад ко входу
+          </button>
+        )}
       </form>
     </Screen>
   );

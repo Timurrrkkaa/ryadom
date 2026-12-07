@@ -4,6 +4,7 @@ const MAP: Record<string, string> = {
   'auth/user-not-found': 'Неверная почта или пароль',
   'auth/email-already-in-use': 'Эта почта уже зарегистрирована — попробуй войти',
   'auth/weak-password': 'Пароль слишком простой (минимум 6 символов)',
+  'auth/missing-email': 'Введи адрес почты',
   'auth/invalid-email': 'Проверь адрес почты',
   'auth/too-many-requests': 'Слишком много попыток, попробуй чуть позже',
   'auth/network-request-failed': 'Нет сети',
