@@ -1,0 +1,31 @@
+// Нужен только если VITE_MEDIA_BACKEND=storage (тариф Blaze).
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isPairMember(pairId) {
+      return isSignedIn()
+        && request.auth.uid in firestore.get(/databases/(default)/documents/pairs/$(pairId)).data.members;
+    }
+
+    match /users/{uid}/{file} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == uid
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    match /pairs/{pairId}/{allPaths=**} {
+      allow read, delete: if isPairMember(pairId);
+      allow create, update: if isPairMember(pairId)
+        && request.resource.size < 8 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType.matches('audio/.*'));
+    }
+  }
+}

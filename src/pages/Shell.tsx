@@ -1,0 +1,106 @@
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { signOut } from 'firebase/auth';
+import { Heart, Images, LogOut, MessageCircle, Settings } from 'lucide-react';
+import { auth } from '../lib/firebase';
+import { useApp } from '../context/AppContext';
+import { useNow } from '../lib/hooks';
+import { browserTz, hourIn, phaseFor } from '../lib/time';
+import Atmosphere, { PHASE_STYLE } from '../components/Atmosphere';
+import Presence from '../components/Presence';
+import Meeting from '../components/Meeting';
+import Pulse from '../components/Pulse';
+import Board from '../components/Board';
+import Daily from '../components/Daily';
+import Moments from '../components/Moments';
+import ProfileForm from '../components/ProfileForm';
+import InviteCard from '../components/InviteCard';
+import { Button, Sheet } from '../components/ui';
+
+type Tab = 'today' | 'question' | 'archive';
+
+const TABS: [Tab, typeof Heart, string][] = [
+  ['today', Heart, 'Сейчас'],
+  ['question', MessageCircle, 'Вопрос'],
+  ['archive', Images, 'Архив'],
+];
+
+export default function Shell() {
+  const { partner, profile, pair } = useApp();
+  const now = useNow(30_000);
+  const [tab, setTab] = useState<Tab>('today');
+  const [settings, setSettings] = useState(false);
+
+  // Атмосфера определяется местным временем партнёра (если профиль ещё не загрузился — своим)
+  const tz = partner?.timezone || profile?.timezone || browserTz();
+  const phase = phaseFor(hourIn(tz, now));
+  const dark = PHASE_STYLE[phase].dark;
+
+  return (
+    <div className={`${dark ? 'dark' : ''} h-full text-stone-800 transition-colors duration-1000 dark:text-stone-100`}>
+      <Atmosphere phase={phase} />
+
+      <div className="pt-safe mx-auto flex h-full max-w-md flex-col">
+        <header className="flex items-center justify-between px-5 pb-2 pt-4">
+          <h1 className="text-xl font-semibold tracking-tight">{partner ? partner.name : 'Рядом'}</h1>
+          <button onClick={() => setSettings(true)} className="rounded-full bg-white/50 p-2.5 backdrop-blur dark:bg-white/10" aria-label="Настройки">
+            <Settings className="h-5 w-5" />
+          </button>
+        </header>
+
+        <main className="pb-nav flex-1 overflow-y-auto overscroll-contain px-5 pt-2">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab}
+              className="flex flex-col gap-4"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+            >
+              {tab === 'today' && (
+                <>
+                  <Presence />
+                  <Pulse />
+                  <Meeting />
+                  <Board />
+                </>
+              )}
+              {tab === 'question' && <Daily />}
+              {tab === 'archive' && <Moments />}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+
+        <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-5">
+          <div className="mb-3 grid grid-cols-3 rounded-3xl border border-white/40 bg-white/60 p-1.5 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
+            {TABS.map(([k, Icon, label]) => (
+              <button
+                key={k}
+                onClick={() => setTab(k)}
+                className={`flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] transition ${tab === k ? 'bg-white shadow-sm dark:bg-white/20' : 'opacity-60'}`}
+              >
+                <Icon className="h-5 w-5" /> {label}
+              </button>
+            ))}
+          </div>
+        </nav>
+      </div>
+
+      <Sheet open={settings} onClose={() => setSettings(false)} title="Настройки">
+        <div className="flex flex-col gap-6">
+          <ProfileForm onSaved={() => setSettings(false)} />
+          {pair && (
+            <div>
+              <div className="mb-3 text-sm opacity-60">Код комнаты</div>
+              <InviteCard code={pair.inviteCode} />
+            </div>
+          )}
+          <Button variant="soft" onClick={() => signOut(auth)}>
+            <LogOut className="h-4 w-4" /> Выйти
+          </Button>
+        </div>
+      </Sheet>
+    </div>
+  );
+}
