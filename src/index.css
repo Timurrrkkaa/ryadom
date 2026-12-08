@@ -17,6 +17,17 @@ body {
   background: #fbf8f4;
 }
 
+input,
+textarea,
+select {
+  color: inherit;
+  font-family: inherit;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
 button,
 [role='button'] {
   -webkit-user-select: none;

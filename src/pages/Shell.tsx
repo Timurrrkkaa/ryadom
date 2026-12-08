@@ -13,6 +13,8 @@ import Pulse from '../components/Pulse';
 import Board from '../components/Board';
 import Daily from '../components/Daily';
 import Moments from '../components/Moments';
+import Notifier from '../components/Notifier';
+import NotifyPrompt from '../components/NotifyPrompt';
 import ProfileForm from '../components/ProfileForm';
 import InviteCard from '../components/InviteCard';
 import { Button, Sheet } from '../components/ui';
@@ -39,6 +41,7 @@ export default function Shell() {
   return (
     <div className={`${dark ? 'dark' : ''} h-full text-stone-800 transition-colors duration-1000 dark:text-stone-100`}>
       <Atmosphere phase={phase} />
+      <Notifier tab={tab} />
 
       <div className="pt-safe mx-auto flex h-full max-w-md flex-col">
         <header className="flex items-center justify-between px-5 pb-2 pt-4">
@@ -60,6 +63,7 @@ export default function Shell() {
             >
               {tab === 'today' && (
                 <>
+                  <NotifyPrompt />
                   <Presence />
                   <Pulse />
                   <Meeting />
@@ -90,6 +94,10 @@ export default function Shell() {
       <Sheet open={settings} onClose={() => setSettings(false)} title="Настройки">
         <div className="flex flex-col gap-6">
           <ProfileForm onSaved={() => setSettings(false)} />
+          <div>
+            <div className="mb-3 text-sm opacity-60">Уведомления</div>
+            <NotifyPrompt compact />
+          </div>
           {pair && (
             <div>
               <div className="mb-3 text-sm opacity-60">Код комнаты</div>
