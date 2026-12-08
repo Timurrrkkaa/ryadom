@@ -158,7 +158,7 @@ export default function Moments() {
   const pairId = pair?.id;
   useEffect(() => {
     if (!pairId) return;
-    const q = query(collection(db, 'pairs', pairId, 'moments'), orderBy('createdAt', 'desc'), limit(40));
+    const q = query(collection(db, 'pairs', pairId, 'moments'), orderBy('createdAt', 'desc'), limit(15));
     return onSnapshot(q, (s) => setItems(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Moment)));
   }, [pairId]);
 

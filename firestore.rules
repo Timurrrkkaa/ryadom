@@ -22,6 +22,8 @@ service cloud.firestore {
       let me = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
       return me.pairId != null
         && exists(pairPath(me.pairId))
+        // и я сам должен быть участником этой пары (pairId в профиле можно вписать любой)
+        && (request.auth.uid in get(pairPath(me.pairId)).data.members)
         && (userId in get(pairPath(me.pairId)).data.members);
     }
 

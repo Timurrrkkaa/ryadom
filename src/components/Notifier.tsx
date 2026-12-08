@@ -41,10 +41,10 @@ export default function Notifier({ tab }: { tab: string }) {
   const pairId = pair?.id;
   useEffect(() => {
     if (!pairId || !partnerId) return;
-    const watch = (sub: string, describe: (d: DocumentData, who: string) => string | null) => {
+    const watch = (sub: string, describe: (d: DocumentData, who: string) => string | null, n = 5) => {
       let first = true;
       return onSnapshot(
-        query(collection(db, 'pairs', pairId, sub), orderBy('createdAt', 'desc'), limit(5)),
+        query(collection(db, 'pairs', pairId, sub), orderBy('createdAt', 'desc'), limit(n)),
         (s) => {
           if (first) {
             first = false;
@@ -70,6 +70,7 @@ export default function Notifier({ tab }: { tab: string }) {
       ),
       watch('moments', (d, who) =>
         d.type === 'voice' ? `🎙 ${who} записал(а) голосовую заметку` : `📷 ${who} добавил(а) фото`,
+        1, // фото/голос весят много — следим только за самым новым
       ),
       watch('dailyAnswers', (_d, who) => `💬 ${who} ответил(а) на вопрос дня`),
     ];
