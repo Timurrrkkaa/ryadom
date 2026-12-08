@@ -5,6 +5,7 @@ import { Heart } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { useApp } from '../context/AppContext';
 import { vibrate } from '../lib/hooks';
+import { notifyPartner } from '../lib/push';
 import { dateKeyUTC } from '../lib/time';
 import { Card } from './ui';
 
@@ -16,7 +17,7 @@ interface Wave {
 }
 
 export default function Pulse() {
-  const { user, pair, partner } = useApp();
+  const { user, pair, partner, profile } = useApp();
   const areaRef = useRef<HTMLDivElement>(null);
   const [holding, setHolding] = useState(false);
   const [waves, setWaves] = useState<Wave[]>([]);
@@ -66,6 +67,7 @@ export default function Pulse() {
 
   function start(e: React.PointerEvent) {
     if (!pair) return;
+    void notifyPartner(partner?.uid, `💗 ${profile?.name || 'Партнёр'} касается тебя`, 'pulse', 30_000);
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     point(e);
     setHolding(true);

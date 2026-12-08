@@ -6,6 +6,7 @@ import { useApp } from '../context/AppContext';
 import { canvasToBlob } from '../lib/image';
 import { saveMedia } from '../lib/media';
 import { errMsg } from '../lib/errors';
+import { notifyPartner } from '../lib/push';
 import type { CanvasItem } from '../types';
 import { Button, Card, ErrorText, Input, Sheet } from './ui';
 
@@ -136,6 +137,12 @@ export default function Board() {
         meta,
         createdAt: serverTimestamp(),
       });
+      const who = profile?.name || 'Партнёр';
+      void notifyPartner(
+        partner?.uid,
+        type === 'sketch' ? `✏️ ${who} нарисовал(а) скетч` : type === 'note' ? `🗒 ${who} оставил(а) записку` : `🎵 ${who} поделился(ась) песней: ${content}`,
+        'board',
+      );
       setOpen(false);
       setNoteText('');
       setSongTitle('');

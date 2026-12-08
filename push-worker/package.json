@@ -1,0 +1,19 @@
+{
+  "name": "ryadom-push-worker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=esm --minify --outfile=worker.js",
+    "test": "node test/run.mjs"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "http_ece": "^1.2.1",
+    "typescript": "^7.0.2",
+    "web-push": "^4.0.0"
+  }
+}

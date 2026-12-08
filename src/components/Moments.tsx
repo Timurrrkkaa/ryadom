@@ -6,6 +6,7 @@ import { useApp } from '../context/AppContext';
 import { compressImage } from '../lib/image';
 import { saveMedia } from '../lib/media';
 import { errMsg } from '../lib/errors';
+import { notifyPartner } from '../lib/push';
 import type { Moment } from '../types';
 import { Avatar, Button, Card, ErrorText, Input, Sheet } from './ui';
 
@@ -211,6 +212,8 @@ export default function Moments() {
         createdAt: serverTimestamp(),
         ...extra,
       });
+      const who = profile?.name || 'Партнёр';
+      void notifyPartner(partner?.uid, mode === 'voice' ? `🎙 ${who} записал(а) голосовую заметку` : `📷 ${who} добавил(а) фото`, 'moment');
       setOpen(false);
       reset();
     } catch (e) {

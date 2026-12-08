@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { signOut } from 'firebase/auth';
 import { Heart, Images, LogOut, MessageCircle, Settings } from 'lucide-react';
 import { auth } from '../lib/firebase';
 import { useApp } from '../context/AppContext';
 import { useNow } from '../lib/hooks';
+import { syncPush } from '../lib/push';
 import { browserTz, hourIn, phaseFor } from '../lib/time';
 import Atmosphere, { PHASE_STYLE } from '../components/Atmosphere';
 import Presence from '../components/Presence';
@@ -28,10 +29,15 @@ const TABS: [Tab, typeof Heart, string][] = [
 ];
 
 export default function Shell() {
-  const { partner, profile, pair } = useApp();
+  const { user, partner, profile, pair } = useApp();
   const now = useNow(30_000);
   const [tab, setTab] = useState<Tab>('today');
   const [settings, setSettings] = useState(false);
+
+  // Если уведомления разрешены — держим push-подписку устройства актуальной
+  useEffect(() => {
+    if (user) syncPush(user.uid, profile?.pushSub).catch(() => {});
+  }, [user?.uid, profile?.pushSub]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Атмосфера определяется местным временем партнёра (если профиль ещё не загрузился — своим)
   const tz = partner?.timezone || profile?.timezone || browserTz();

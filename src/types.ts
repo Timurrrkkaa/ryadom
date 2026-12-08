@@ -12,6 +12,8 @@ export interface UserProfile {
   statusText: string;
   lastSeen?: Timestamp | null;
   pairId: string | null;
+  /** JSON push-подписки этого устройства (читает Worker, чтобы прислать уведомление) */
+  pushSub?: string;
 }
 
 export interface LivePulse {

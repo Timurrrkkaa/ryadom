@@ -4,6 +4,7 @@ import { Cloud, CloudFog, CloudLightning, CloudRain, MapPin, Pencil, Snowflake, 
 import { db } from '../lib/firebase';
 import { useApp } from '../context/AppContext';
 import { useNow, useWeather } from '../lib/hooks';
+import { notifyPartner } from '../lib/push';
 import { agoLabel, browserTz, diffLabel, formatClock } from '../lib/time';
 import type { Weather } from '../lib/weather';
 import { Avatar, Button, Card, Input, Sheet } from './ui';
@@ -37,6 +38,7 @@ export default function Presence() {
   async function saveStatus() {
     if (!user) return;
     await updateDoc(doc(db, 'users', user.uid), { statusEmoji: emoji, statusText: text.trim() });
+    void notifyPartner(partner?.uid, `${emoji} ${profile?.name || 'Партнёр'}: ${text.trim() || 'новый статус'}`, 'status');
     setEditing(false);
   }
 

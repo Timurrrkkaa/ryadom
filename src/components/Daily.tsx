@@ -6,6 +6,7 @@ import { useApp } from '../context/AppContext';
 import { CATEGORY_LABEL, questionById, questionFor } from '../lib/questions';
 import { dateKeyUTC } from '../lib/time';
 import { errMsg } from '../lib/errors';
+import { notifyPartner } from '../lib/push';
 import type { DailyAnswer } from '../types';
 import { Avatar, Button, Card, ErrorText } from './ui';
 
@@ -89,6 +90,7 @@ export default function Daily() {
         createdAt: serverTimestamp(),
       });
       setText('');
+      void notifyPartner(partnerId, `💬 ${profile?.name || 'Партнёр'} ответил(а) на вопрос дня`, 'daily');
     } catch (e) {
       setError(errMsg(e));
     } finally {

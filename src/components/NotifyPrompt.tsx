@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { Bell } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 import { notifyPermission, requestNotify } from '../lib/notify';
+import { pushConfigured, syncPush } from '../lib/push';
 import { Button, Card } from './ui';
 
 export default function NotifyPrompt({ compact = false }: { compact?: boolean }) {
+  const { user, profile } = useApp();
   const [perm, setPerm] = useState(notifyPermission());
 
   async function enable() {
-    setPerm(await requestNotify());
+    const p = await requestNotify();
+    setPerm(p);
+    if (p === 'granted' && user) await syncPush(user.uid, profile?.pushSub).catch(() => {});
   }
 
   if (perm === 'default') {
@@ -29,7 +34,9 @@ export default function NotifyPrompt({ compact = false }: { compact?: boolean })
   if (!compact) return null;
   const text =
     perm === 'granted'
-      ? 'Уведомления включены ✓ Они приходят, пока приложение открыто или только что свёрнуто.'
+      ? pushConfigured
+        ? 'Уведомления включены ✓ Они приходят и когда приложение закрыто.'
+        : 'Уведомления включены ✓ Они приходят, пока приложение открыто или только что свёрнуто.'
       : perm === 'denied'
         ? 'Уведомления заблокированы — разреши их в настройках телефона или браузера.'
         : 'Уведомления на iPhone: сначала добавь приложение на экран «Домой», потом открой его оттуда и включи здесь.';
