@@ -92,6 +92,7 @@ export default function Pulse() {
   function stop() {
     if (!holding) return;
     setHolding(false);
+    vibrate(15);
     clearInterval(beat.current);
     if (pairRef) updateDoc(pairRef, { livePulse: null }).catch(() => {});
   }

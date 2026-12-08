@@ -3,6 +3,7 @@ import { addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp 
 import { Camera, MapPin, Mic, Pause, Play, Plus, Square } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { useApp } from '../context/AppContext';
+import { vibrate } from '../lib/hooks';
 import { compressImage } from '../lib/image';
 import { saveMedia } from '../lib/media';
 import { errMsg } from '../lib/errors';
@@ -31,6 +32,7 @@ function VoicePlayer({ src, duration }: { src: string; duration?: number }) {
   const wave = useMemo(() => bars(src), [src]);
 
   function toggle() {
+    vibrate(15);
     const a = audio.current;
     if (!a) return;
     if (a.paused) a.play().catch(() => {});
