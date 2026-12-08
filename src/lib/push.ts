@@ -52,3 +52,36 @@ export async function notifyPartner(partnerId: string | null | undefined, body: 
     /* ignore */
   }
 }
+
+/** Пошаговая проверка push на этом устройстве: показывает, на каком шаге всё ломается. */
+export async function diagnosePush(uid: string): Promise<string[]> {
+  const out: string[] = [];
+  out.push(`Разрешение: ${'Notification' in window ? Notification.permission : 'не поддерживается'}`);
+  out.push(`Push настроен в сборке: ${pushConfigured ? 'да' : 'НЕТ (нет адреса Worker или ключа)'}`);
+  if (!pushConfigured || !pushSupported()) {
+    out.push(`Push в этом браузере: ${pushSupported() ? 'да' : 'НЕТ (на iPhone открой приложение с экрана «Домой»)'}`);
+    return out;
+  }
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    out.push(`Service worker: ${reg ? 'есть' : 'НЕТ'}`);
+    const ok = await syncPush(uid);
+    out.push(`Подписка устройства сохранена: ${ok ? 'да' : 'НЕТ (разреши уведомления)'}`);
+  } catch (e) {
+    out.push(`Ошибка подписки: ${(e as Error).message}`);
+    return out;
+  }
+  try {
+    const token = await auth.currentUser?.getIdToken();
+    const r = await fetch(PUSH_URL!, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ partnerId: uid, title: 'Рядом', body: '🔔 Проверка уведомлений', tag: 'test' }),
+    });
+    out.push(`Ответ Worker: ${r.status} ${(await r.text()).slice(0, 220)}`);
+  } catch (e) {
+    out.push(`Worker недоступен: ${(e as Error).message}`);
+  }
+  out.push('Если уведомление не пришло — сверни приложение сразу после проверки и подожди 10 секунд.');
+  return out;
+}

@@ -100,6 +100,7 @@ export default {
     );
     const res = await fetch(sub.endpoint, payload);
     // 404/410 — подписка устарела (человек отключил уведомления / переустановил приложение)
-    return json({ sent: res.ok, status: res.status }, 200, cors);
+    const detail = res.ok ? undefined : (await res.text()).slice(0, 200);
+    return json({ sent: res.ok, status: res.status, detail }, 200, cors);
   },
 };
