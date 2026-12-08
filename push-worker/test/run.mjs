@@ -106,4 +106,31 @@ assert.equal((await res.json()).reason, 'no-subscription');
 assert.equal(pushCall, null, 'в этих случаях push не отправлялся');
 res = await worker.fetch(new Request('https://worker.example/', { method: 'OPTIONS', headers: { Origin: ORIGIN } }), env);
 assert.equal(res.status, 204);
+// 5. Грязные значения из панели Cloudflare + просто e-mail вместо mailto:
+const dirty = { VAPID_PUBLIC_KEY: ' ' + vapid.publicKey + '\n', VAPID_PRIVATE_KEY: '"' + vapid.privateKey + '"\n', VAPID_SUBJECT: ' test@example.com ' };
+storedSub = JSON.stringify(sub);
+pushCall = null;
+res = await worker.fetch(new Request('https://worker.example/', { method: 'POST', headers: { Origin: ORIGIN, Authorization: 'Bearer ' + 'x'.repeat(40), 'Content-Type': 'application/json' }, body: JSON.stringify({ partnerId: 'abc1234567XYZ', body: 'hi' }) }), dirty);
+assert.equal((await res.json()).sent, true);
+const claims2 = JSON.parse(Buffer.from(/t=([^.]+\.([^.]+))/.exec(Object.fromEntries(Object.entries(pushCall.headers).map(([k, v]) => [k.toLowerCase(), v])).authorization)[2], 'base64url'));
+assert.equal(claims2.sub, 'mailto:test@example.com');
+console.log('✓ грязные значения и «голый» e-mail исправляются автоматически');
+
+// 6. Непарные ключи → понятный отказ без отправки; отказ push-сервиса → диагностика
+const other = webpush.generateVAPIDKeys();
+const post = (e) => worker.fetch(new Request('https://worker.example/', { method: 'POST', headers: { Origin: ORIGIN, Authorization: 'Bearer ' + 'x'.repeat(40), 'Content-Type': 'application/json' }, body: JSON.stringify({ partnerId: 'abc1234567XYZ', body: 'hi' }) }), e);
+pushCall = null;
+j = await (await post({ ...env, VAPID_PRIVATE_KEY: other.privateKey })).json();
+assert.equal(j.reason, 'bad-vapid-keys');
+assert.equal(pushCall, null);
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, init) => (String(url).startsWith('https://fcm.') ? new Response('{"reason":"BadJwtToken"}', { status: 403 }) : realFetch(url, init));
+j = await (await post(env)).json();
+assert.equal(j.sent, false);
+assert.equal(j.status, 403);
+assert.match(j.detail, /BadJwtToken/);
+assert.equal(j.diag.keyPairOk, true);
+globalThis.fetch = realFetch;
+console.log('✓ непарные ключи и отказ push-сервиса объясняются в ответе');
+
 console.log('✓ отказы: нет токена, чужой origin, не партнёр, плохой ввод, чужой endpoint, нет подписки');

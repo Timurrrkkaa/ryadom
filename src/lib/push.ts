@@ -78,7 +78,7 @@ export async function diagnosePush(uid: string): Promise<string[]> {
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ partnerId: uid, title: 'Рядом', body: '🔔 Проверка уведомлений', tag: 'test' }),
     });
-    out.push(`Ответ Worker: ${r.status} ${(await r.text()).slice(0, 220)}`);
+    out.push(`Ответ Worker: ${r.status} ${(await r.text()).slice(0, 400)}`);
   } catch (e) {
     out.push(`Worker недоступен: ${(e as Error).message}`);
   }

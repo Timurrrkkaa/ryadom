@@ -38,6 +38,37 @@ function validEndpoint(endpoint: unknown): endpoint is string {
   }
 }
 
+// Значения из панели Cloudflare часто приходят с пробелом/переводом строки/кавычками
+const clean = (v?: string) => (v ?? '').trim().replace(/^["']+|["']+$/g, '').trim();
+
+function normalizeSubject(raw?: string): string {
+  const s = clean(raw);
+  if (/^(mailto:|https:\/\/)/i.test(s)) return s;
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)) return 'mailto:' + s; // просто адрес почты
+  return s;
+}
+
+const toB64u = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromB64u = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+
+/** Проверяет, что приватный VAPID-ключ действительно парный к публичному. */
+async function keyPairOk(pub: string, priv: string): Promise<boolean> {
+  try {
+    const raw = fromB64u(pub);
+    if (raw.length !== 65 || raw[0] !== 4) return false;
+    const x = toB64u(raw.slice(1, 33));
+    const y = toB64u(raw.slice(33, 65));
+    const alg = { name: 'ECDSA', namedCurve: 'P-256' };
+    const signKey = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x, y, d: priv }, alg, false, ['sign']);
+    const verifyKey = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x, y }, alg, false, ['verify']);
+    const data = new TextEncoder().encode('check');
+    const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signKey, data);
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, verifyKey, sig, data);
+  } catch {
+    return false;
+  }
+}
+
 const str = (v: unknown, max: number) => (typeof v === 'string' && v.length > 0 && v.length <= max ? v : null);
 
 export default {
@@ -92,7 +123,19 @@ export default {
       return json({ sent: false, reason: 'bad-subscription' }, 200, cors);
     }
 
-    const vapid: VapidKeys = { subject: env.VAPID_SUBJECT, publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };
+    const subject = normalizeSubject(env.VAPID_SUBJECT);
+    const publicKey = clean(env.VAPID_PUBLIC_KEY);
+    const privateKey = clean(env.VAPID_PRIVATE_KEY);
+    const vapid: VapidKeys = { subject, publicKey, privateKey };
+
+    // Самая частая ошибка настройки — перепутанные/обрезанные ключи: скажем об этом прямо
+    if (!(await keyPairOk(publicKey, privateKey))) {
+      return json(
+        { sent: false, reason: 'bad-vapid-keys', diag: { subject, publicKeyLength: publicKey.length, privateKeyLength: privateKey.length } },
+        200,
+        cors,
+      );
+    }
     const payload = await buildPushPayload(
       { data: JSON.stringify({ title, body, tag }), options: { ttl: 3600, urgency: 'high' } },
       sub,
@@ -100,7 +143,15 @@ export default {
     );
     const res = await fetch(sub.endpoint, payload);
     // 404/410 — подписка устарела (человек отключил уведомления / переустановил приложение)
-    const detail = res.ok ? undefined : (await res.text()).slice(0, 200);
-    return json({ sent: res.ok, status: res.status, detail }, 200, cors);
+    if (res.ok) return json({ sent: true, status: res.status }, 200, cors);
+    // Диагностика при отказе (секретов не раскрывает: только тема и признак «ключи парные»)
+    const detail = (await res.text()).slice(0, 200);
+    const diag = {
+      subject,
+      keyPairOk: true,
+      publicKeyLength: publicKey.length,
+      privateKeyLength: privateKey.length,
+    };
+    return json({ sent: false, status: res.status, detail, diag }, 200, cors);
   },
 };
