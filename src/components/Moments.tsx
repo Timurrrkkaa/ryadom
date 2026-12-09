@@ -6,7 +6,6 @@ import { useApp } from '../context/AppContext';
 import { compressImage } from '../lib/image';
 import { saveMedia } from '../lib/media';
 import { errMsg } from '../lib/errors';
-import SplitDay from './SplitDay';
 import { notifyPartner } from '../lib/push';
 import type { Moment } from '../types';
 import { Avatar, Button, Card, ErrorText, Input, Sheet } from './ui';
@@ -228,7 +227,6 @@ export default function Moments() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SplitDay />
       <div className="grid grid-cols-2 gap-3">
         <Button variant="soft" onClick={() => openComposer('photo')}>
           <Camera className="h-5 w-5" /> Фото

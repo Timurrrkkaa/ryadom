@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { signOut } from 'firebase/auth';
-import { Heart, Images, LogOut, MessageCircle, Settings, Sparkles } from 'lucide-react';
+import { CalendarHeart, Heart, Images, LogOut, Map as MapIcon, Settings, Sparkles } from 'lucide-react';
 import { auth } from '../lib/firebase';
 import { useApp } from '../context/AppContext';
 import { hapticDiagnose, useNow } from '../lib/hooks';
@@ -19,6 +19,7 @@ import { lazy, Suspense } from 'react';
 import DateIdeas from '../components/DateIdeas';
 import Boredom from '../components/Boredom';
 import Joys from '../components/Joys';
+import SplitDay from '../components/SplitDay';
 import Wishlist from '../components/Wishlist';
 import NightNote from '../components/NightNote';
 import Notifier from '../components/Notifier';
@@ -29,12 +30,13 @@ import { Button, Sheet } from '../components/ui';
 
 const PlacesMap = lazy(() => import('../components/PlacesMap'));
 
-type Tab = 'today' | 'question' | 'ideas' | 'archive';
+type Tab = 'today' | 'question' | 'ideas' | 'map' | 'archive';
 
 const TABS: [Tab, typeof Heart, string][] = [
   ['today', Heart, 'Сейчас'],
-  ['question', MessageCircle, 'Вопрос'],
+  ['question', CalendarHeart, 'День'],
   ['ideas', Sparkles, 'Идеи'],
+  ['map', MapIcon, 'Карта'],
   ['archive', Images, 'Архив'],
 ];
 
@@ -93,30 +95,31 @@ export default function Shell() {
               {tab === 'question' && (
                 <>
                   <Daily />
+                  <SplitDay />
                   <Joys />
                 </>
               )}
               {tab === 'ideas' && (
                 <>
                   <DateIdeas />
-                  <Wishlist />
                   <Boredom />
                 </>
               )}
-              {tab === 'archive' && (
+              {tab === 'map' && (
                 <>
                   <Suspense fallback={null}>
                     <PlacesMap />
                   </Suspense>
-                  <Moments />
+                  <Wishlist />
                 </>
               )}
+              {tab === 'archive' && <Moments />}
             </motion.div>
           </AnimatePresence>
         </main>
 
         <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-5">
-          <div className="mb-3 grid grid-cols-4 rounded-3xl border border-white/40 bg-white/60 p-1.5 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
+          <div className="mb-3 grid grid-cols-5 rounded-3xl border border-white/40 bg-white/60 p-1.5 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
             {TABS.map(([k, Icon, label]) => (
               <button
                 key={k}
