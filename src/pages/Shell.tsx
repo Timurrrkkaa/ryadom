@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { signOut } from 'firebase/auth';
-import { Heart, Images, LogOut, MessageCircle, Settings } from 'lucide-react';
+import { Heart, Images, LogOut, MessageCircle, Settings, Sparkles } from 'lucide-react';
 import { auth } from '../lib/firebase';
 import { useApp } from '../context/AppContext';
 import { useNow } from '../lib/hooks';
@@ -14,17 +14,21 @@ import Pulse from '../components/Pulse';
 import Board from '../components/Board';
 import Daily from '../components/Daily';
 import Moments from '../components/Moments';
+import Garden, { useGardenSync } from '../components/Garden';
+import DateIdeas from '../components/DateIdeas';
+import NightNote from '../components/NightNote';
 import Notifier from '../components/Notifier';
 import NotifyPrompt from '../components/NotifyPrompt';
 import ProfileForm from '../components/ProfileForm';
 import InviteCard from '../components/InviteCard';
 import { Button, Sheet } from '../components/ui';
 
-type Tab = 'today' | 'question' | 'archive';
+type Tab = 'today' | 'question' | 'ideas' | 'archive';
 
 const TABS: [Tab, typeof Heart, string][] = [
   ['today', Heart, 'Сейчас'],
   ['question', MessageCircle, 'Вопрос'],
+  ['ideas', Sparkles, 'Идеи'],
   ['archive', Images, 'Архив'],
 ];
 
@@ -33,6 +37,7 @@ export default function Shell() {
   const now = useNow(30_000);
   const [tab, setTab] = useState<Tab>('today');
   const [settings, setSettings] = useState(false);
+  useGardenSync();
 
   // Если уведомления разрешены — держим push-подписку устройства актуальной
   useEffect(() => {
@@ -70,20 +75,23 @@ export default function Shell() {
               {tab === 'today' && (
                 <>
                   <NotifyPrompt />
+                  <NightNote />
                   <Presence />
                   <Pulse />
+                  <Garden />
                   <Meeting />
                   <Board />
                 </>
               )}
               {tab === 'question' && <Daily />}
+              {tab === 'ideas' && <DateIdeas />}
               {tab === 'archive' && <Moments />}
             </motion.div>
           </AnimatePresence>
         </main>
 
         <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-5">
-          <div className="mb-3 grid grid-cols-3 rounded-3xl border border-white/40 bg-white/60 p-1.5 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
+          <div className="mb-3 grid grid-cols-4 rounded-3xl border border-white/40 bg-white/60 p-1.5 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
             {TABS.map(([k, Icon, label]) => (
               <button
                 key={k}

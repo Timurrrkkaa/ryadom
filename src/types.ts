@@ -14,6 +14,13 @@ export interface UserProfile {
   pairId: string | null;
   /** JSON push-подписки этого устройства (читает Worker, чтобы прислать уведомление) */
   pushSub?: string;
+  /** Заряд энергии 10–100 */
+  energy?: number;
+  /** 'study' | 'travel' | 'free' | 'dnd' | '' */
+  mode?: string;
+  sleeping?: boolean;
+  sleepNote?: string;
+  sleepAt?: Timestamp | null;
 }
 
 export interface LivePulse {
@@ -34,6 +41,10 @@ export interface Pair {
   /** Ключ дня (UTC), за который посчитан pulseCountToday — для сброса счётчика. */
   pulseDateKey?: string | null;
   livePulse: LivePulse | null;
+  /** Общий росток: сколько дней оба заходили, последний засчитанный день, последний визит каждого */
+  gardenGrowth?: number;
+  gardenCounted?: string | null;
+  activity?: Record<string, string>;
   createdAt: Timestamp | null;
 }
 
