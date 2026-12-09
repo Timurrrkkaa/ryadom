@@ -20,6 +20,7 @@ import IdeasTab from '../components/IdeasTab';
 import Joys from '../components/Joys';
 import SplitDay from '../components/SplitDay';
 import Wishlist from '../components/Wishlist';
+import SkyView from '../components/SkyView';
 import NightNote from '../components/NightNote';
 import Notifier from '../components/Notifier';
 import NotifyPrompt from '../components/NotifyPrompt';
@@ -104,6 +105,7 @@ export default function Shell() {
               {tab === 'ideas' && <IdeasTab />}
               {tab === 'map' && (
                 <>
+                  <SkyView />
                   <Suspense fallback={null}>
                     <PlacesMap />
                   </Suspense>
