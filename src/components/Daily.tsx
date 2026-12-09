@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { collection, doc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from 'firebase/firestore';
-import { Lock, Send } from 'lucide-react';
+import { ChevronDown, Lock, Send } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { useApp } from '../context/AppContext';
 import { CATEGORY_LABEL, questionById, questionFor } from '../lib/questions';
@@ -56,6 +56,7 @@ export default function Daily() {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [showPast, setShowPast] = useState(false);
 
   const pairId = pair?.id;
   useEffect(() => {
@@ -129,8 +130,14 @@ export default function Daily() {
 
       {past.length > 0 && (
         <div className="flex flex-col gap-3">
-          <h3 className="px-2 text-sm font-medium opacity-60">Прошлые дни</h3>
-          {past.map((k) => {
+          <button
+            onClick={() => setShowPast((v) => !v)}
+            className="glass flex items-center justify-between rounded-2xl px-4 py-3.5 text-[15px] font-semibold active:scale-[.98]"
+          >
+            <span>{showPast ? 'Скрыть ответы прошлых дней' : `Показать ответы прошлых дней (${past.length})`}</span>
+            <ChevronDown className={`h-5 w-5 transition-transform ${showPast ? 'rotate-180' : ''}`} />
+          </button>
+          {showPast && past.map((k) => {
             const list = byDay.get(k)!;
             const my = list.find((a) => a.userId === user.uid);
             const their = list.find((a) => a.userId === partnerId);
