@@ -30,19 +30,6 @@ select {
   color: #fafaf9 !important;
 }
 
-.dark button,
-.dark input,
-.dark textarea,
-.dark select,
-.dark h1,
-.dark h2,
-.dark p,
-.dark span,
-.dark li,
-.dark div {
-  color: inherit;
-}
-
 .dark input::placeholder,
 .dark textarea::placeholder {
   color: rgba(250, 250, 249, 0.45);
