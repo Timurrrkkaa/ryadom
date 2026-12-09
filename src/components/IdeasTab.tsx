@@ -4,6 +4,7 @@ import DateIdeas from './DateIdeas';
 import WatchParty from './WatchParty';
 import Bingo from './Bingo';
 import Boredom from './Boredom';
+import Mission from './Mission';
 
 const SECTIONS = [
   ['ideas', '🎲 Идеи'],
@@ -53,6 +54,7 @@ export default function IdeasTab() {
       {sec === 'ideas' && <DateIdeas />}
       {sec === 'games' && (
         <>
+          <Mission />
           <Bingo />
           <Boredom />
         </>
