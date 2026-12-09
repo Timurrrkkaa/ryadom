@@ -122,6 +122,15 @@ service cloud.firestore {
         allow read, create, update, delete: if isPairMember(pairId);
       }
 
+      // Фото-бинго недели: каждый пишет и меняет только свои клетки
+      match /bingo/{bid} {
+        allow read: if isPairMember(pairId);
+        allow create, update: if isPairMember(pairId)
+          && request.resource.data.userId == request.auth.uid
+          && bid.matches('.*_' + request.auth.uid);
+        allow delete: if false;
+      }
+
       // Места на общей карте
       match /places/{placeId} {
         allow read: if isPairMember(pairId);
