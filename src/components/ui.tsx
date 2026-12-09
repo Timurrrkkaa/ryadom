@@ -101,8 +101,9 @@ export function Sheet({
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 32, stiffness: 340 }}
           >
+            <div className="mx-auto -mt-2 mb-3 h-1 w-10 rounded-full bg-black/15 dark:bg-white/20" />
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">{title}</h2>
+              <h2 className="font-display text-xl font-semibold">{title}</h2>
               <button onClick={onClose} className="rounded-full bg-black/5 p-2 dark:bg-white/10" aria-label="Закрыть">
                 <X className="h-4 w-4" />
               </button>

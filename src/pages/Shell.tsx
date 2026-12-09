@@ -78,7 +78,7 @@ export default function Shell() {
           <AnimatePresence mode="wait">
             <motion.div
               key={tab}
-              className="flex flex-col gap-4"
+              className="stagger flex flex-col gap-4"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}

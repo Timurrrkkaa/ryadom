@@ -134,6 +134,14 @@ export default function Pulse() {
           ))}
         </AnimatePresence>
 
+        {[1, 2, 3].map((i) => (
+          <span
+            key={i}
+            aria-hidden
+            className="pointer-events-none absolute rounded-full border border-rose-300/40"
+            style={{ width: 144 + i * 56, height: 144 + i * 56, opacity: 0.7 - i * 0.18 }}
+          />
+        ))}
         <motion.div
           className="relative flex h-36 w-36 items-center justify-center rounded-full bg-gradient-to-br from-orange-200 via-rose-300 to-violet-300"
           animate={{
@@ -147,10 +155,10 @@ export default function Pulse() {
           <Heart className="h-9 w-9 text-white/90" fill="currentColor" />
         </motion.div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-xs opacity-60">
+        <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center"><span className="rounded-full bg-white/40 px-3.5 py-1.5 text-xs font-medium opacity-80 backdrop-blur dark:bg-white/10">
           {partner ? `Зажми, чтобы ${partner.name} почувствовал(а)` : 'Зажми, чтобы отправить касание'}
           {count > 0 && <span> · сегодня {count}</span>}
-        </div>
+        </span></div>
       </div>
     </Card>
   );

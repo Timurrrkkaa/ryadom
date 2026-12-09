@@ -113,9 +113,13 @@ export default function Presence() {
 
         <div className="relative flex items-center gap-3">
           <div className="relative">
-            <Avatar url={partner.avatarUrl} name={partner.name} size={52} />
+            <div className="rounded-full p-[3px] bg-gradient-to-br from-orange-300 via-rose-300 to-violet-300">
+              <div className="rounded-full bg-white p-[2px] dark:bg-stone-900">
+                <Avatar url={partner.avatarUrl} name={partner.name} size={50} />
+              </div>
+            </div>
             <span
-              className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white ${partner.sleeping ? 'bg-indigo-400' : online ? 'bg-emerald-400' : 'bg-stone-300'}`}
+              className={`absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-stone-900 ${partner.sleeping ? 'bg-indigo-400' : online ? 'bg-emerald-400' : 'bg-stone-300'}`}
             />
           </div>
           <div className="min-w-0 flex-1">
@@ -130,16 +134,16 @@ export default function Presence() {
 
         <div className="relative mt-5 flex items-end justify-between">
           <div>
-            <div className="text-5xl font-light tabular-nums tracking-tight">{formatClock(tz, now)}</div>
-            <div className="mt-1 text-sm opacity-60">{diffLabel(myTz, tz, now)}</div>
+            <div className="font-display text-[56px] font-medium leading-none tabular-nums tracking-tight">{formatClock(tz, now)}</div>
+            <div className="mt-2 text-sm opacity-60">{diffLabel(myTz, tz, now)}</div>
           </div>
           <div className="flex items-center gap-2 text-right">
             <WIcon className="h-8 w-8 opacity-70" strokeWidth={1.5} />
-            <div className="text-3xl font-light tabular-nums">{weather ? `${weather.temp}°` : '—'}</div>
+            <div className="font-display text-4xl font-medium tabular-nums">{weather ? `${weather.temp}°` : '—'}</div>
           </div>
         </div>
 
-        <div className="relative mt-5 flex items-center gap-3 rounded-2xl bg-black/5 px-4 py-3 dark:bg-white/10">
+        <div className="relative mt-5 flex items-center gap-3 rounded-2xl bg-white/50 px-4 py-3 ring-1 ring-inset ring-black/[.04] dark:bg-white/10 dark:ring-white/10">
           <span className="text-2xl">{partner.statusEmoji || '🙂'}</span>
           <span className="flex-1 text-sm">{partner.statusText || 'Без статуса'}</span>
         </div>
@@ -152,7 +156,7 @@ export default function Presence() {
                   <span>⚡ Энергия</span>
                   <span>{energyLabel(partner.energy)}</span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+                <div className="h-2.5 overflow-hidden rounded-full bg-black/10 shadow-inner dark:bg-white/10">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-rose-300 via-amber-300 to-emerald-400 transition-all duration-700"
                     style={{ width: `${partner.energy}%` }}
@@ -160,7 +164,7 @@ export default function Presence() {
                 </div>
               </div>
             )}
-            {pMode && <div className="w-fit rounded-full bg-black/5 px-3 py-1.5 text-sm dark:bg-white/10">{pMode}</div>}
+            {pMode && <div className="chip w-fit">{pMode}</div>}
           </div>
         )}
 
@@ -173,16 +177,16 @@ export default function Presence() {
               setMode(profile.mode ?? '');
               setEditing(true);
             }}
-            className="flex items-center justify-center gap-2 rounded-2xl bg-black/5 py-2.5 text-sm dark:bg-white/10"
+            className="btn-soft"
           >
             <Pencil className="h-3.5 w-3.5" /> Мой статус
           </button>
           {profile.sleeping ? (
-            <button onClick={wakeUp} className="flex items-center justify-center gap-2 rounded-2xl bg-black/5 py-2.5 text-sm dark:bg-white/10">
+            <button onClick={wakeUp} className="btn-soft">
               ☀️ Я проснулся(ась)
             </button>
           ) : (
-            <button onClick={() => setBed(true)} className="flex items-center justify-center gap-2 rounded-2xl bg-black/5 py-2.5 text-sm dark:bg-white/10">
+            <button onClick={() => setBed(true)} className="btn-soft">
               <Moon className="h-3.5 w-3.5" /> Я ложусь спать
             </button>
           )}
@@ -229,7 +233,7 @@ export default function Presence() {
               <button
                 key={k}
                 onClick={() => setMode(mode === k ? '' : k)}
-                className={`rounded-full px-3.5 py-2 text-sm ${mode === k ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'bg-black/5 dark:bg-white/10'}`}
+                className={`chip ${mode === k ? '!bg-stone-900 !text-white dark:!bg-white dark:!text-stone-900' : ''}`}
               >
                 {label}
               </button>
