@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addDoc, collection, getCountFromServer, limit, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore';
-import { Camera, MapPin, Mic, Pause, Play, Plus, Square } from 'lucide-react';
+import { Camera, Grid3x3, MapPin, Mic, Pause, Play, Plus, Rows3, Square, X } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { useApp } from '../context/AppContext';
 import { compressImage } from '../lib/image';
@@ -156,6 +156,15 @@ export default function Moments() {
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const [lim, setLim] = useState(15);
+  const [view, setView] = useState<'feed' | 'grid'>(() => {
+    try {
+      return localStorage.getItem('archiveView') === 'grid' ? 'grid' : 'feed';
+    } catch {
+      return 'feed';
+    }
+  });
+  const [viewer, setViewer] = useState<Moment | null>(null);
+  const sentinel = useRef<HTMLDivElement>(null);
   const [total, setTotal] = useState<number | null>(null);
 
   const pairId = pair?.id;
@@ -164,6 +173,24 @@ export default function Moments() {
     const q = query(collection(db, 'pairs', pairId, 'moments'), orderBy('createdAt', 'desc'), limit(lim));
     return onSnapshot(q, (s) => setItems(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Moment)));
   }, [pairId, lim]);
+
+  const chooseView = (v: 'feed' | 'grid') => {
+    setView(v);
+    try {
+      localStorage.setItem('archiveView', v);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  // В галерее подгружаем сами, когда дошли до конца
+  const hasMore = total !== null && items.length < total;
+  useEffect(() => {
+    if (view !== 'grid' || !hasMore || !sentinel.current) return;
+    const io = new IntersectionObserver((e) => e[0].isIntersecting && setLim((n) => n + 30), { rootMargin: '400px' });
+    io.observe(sentinel.current);
+    return () => io.disconnect();
+  }, [view, hasMore, items.length]);
 
   // Общее число моментов (дешёвый запрос-счётчик) — чтобы знать, есть ли что догружать
   useEffect(() => {
@@ -246,6 +273,18 @@ export default function Moments() {
         </Button>
       </div>
 
+      <div className="glass grid grid-cols-2 rounded-2xl p-1 text-sm font-semibold">
+        {([['feed', Rows3, 'Лента'], ['grid', Grid3x3, 'Все фото']] as const).map(([k, Icon, label]) => (
+          <button
+            key={k}
+            onClick={() => chooseView(k)}
+            className={`flex items-center justify-center gap-2 rounded-xl py-2 transition ${view === k ? 'bg-white shadow-sm dark:bg-white/20' : 'opacity-55'}`}
+          >
+            <Icon className="h-4 w-4" /> {label}
+          </button>
+        ))}
+      </div>
+
       {items.filter((m) => !m.split).length === 0 && (
         <Card className="p-8 text-center text-sm opacity-60">
           <Plus className="mx-auto mb-2 h-5 w-5" />
@@ -253,7 +292,22 @@ export default function Moments() {
         </Card>
       )}
 
-      {items.filter((m) => !m.split).map((m) => {
+      {view === 'grid' && (
+        <>
+          <div className="grid grid-cols-3 gap-1.5">
+            {items
+              .filter((m) => m.type === 'photo' && !m.split)
+              .map((m) => (
+                <button key={m.id} onClick={() => setViewer(m)} className="aspect-square overflow-hidden rounded-xl bg-black/5 active:scale-95 dark:bg-white/10">
+                  <img src={m.mediaUrl} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
+                </button>
+              ))}
+          </div>
+          <div ref={sentinel} className="h-1" />
+        </>
+      )}
+
+      {view === 'feed' && items.filter((m) => !m.split).map((m) => {
         const a = who(m.authorId);
         const d = m.createdAt?.toDate?.();
         return (
@@ -281,10 +335,27 @@ export default function Moments() {
         );
       })}
 
-      {total !== null && items.length < total && (
+      {view === 'feed' && total !== null && items.length < total && (
         <Button variant="soft" onClick={() => setLim((n) => n + 15)}>
           Показать ещё · загружено {items.length} из {total}
         </Button>
+      )}
+
+      {viewer && (
+        <div className="fixed inset-0 z-[60] flex flex-col bg-black/92 backdrop-blur-sm" onClick={() => setViewer(null)}>
+          <button className="absolute right-4 top-4 rounded-full bg-white/15 p-2.5 text-white" style={{ marginTop: 'env(safe-area-inset-top)' }} aria-label="Закрыть">
+            <X className="h-5 w-5" />
+          </button>
+          <div className="flex flex-1 items-center justify-center p-3">
+            <img src={viewer.mediaUrl} alt="" draggable={false} className="max-h-full max-w-full rounded-2xl object-contain" />
+          </div>
+          {(viewer.caption || viewer.locationCity) && (
+            <div className="pb-sheet px-6 text-center text-sm text-white/90">
+              {viewer.caption}
+              {viewer.locationCity ? ` · 📍 ${viewer.locationCity}` : ''}
+            </div>
+          )}
+        </div>
       )}
 
       <Sheet open={open} onClose={() => setOpen(false)} title={mode === 'photo' ? 'Новый момент' : 'Голосовая заметка'}>
