@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, getCountFromServer, limit, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore';
 import { Camera, MapPin, Mic, Pause, Play, Plus, Square } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { useApp } from '../context/AppContext';
@@ -155,13 +155,23 @@ export default function Moments() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const [lim, setLim] = useState(15);
+  const [total, setTotal] = useState<number | null>(null);
 
   const pairId = pair?.id;
   useEffect(() => {
     if (!pairId) return;
-    const q = query(collection(db, 'pairs', pairId, 'moments'), orderBy('createdAt', 'desc'), limit(15));
+    const q = query(collection(db, 'pairs', pairId, 'moments'), orderBy('createdAt', 'desc'), limit(lim));
     return onSnapshot(q, (s) => setItems(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Moment)));
-  }, [pairId]);
+  }, [pairId, lim]);
+
+  // Общее число моментов (дешёвый запрос-счётчик) — чтобы знать, есть ли что догружать
+  useEffect(() => {
+    if (!pairId) return;
+    getCountFromServer(collection(db, 'pairs', pairId, 'moments'))
+      .then((c) => setTotal(c.data().count))
+      .catch(() => {});
+  }, [pairId, items.length]);
 
   function reset() {
     setFile(null);
@@ -270,6 +280,12 @@ export default function Moments() {
           </Card>
         );
       })}
+
+      {total !== null && items.length < total && (
+        <Button variant="soft" onClick={() => setLim((n) => n + 15)}>
+          Показать ещё · загружено {items.length} из {total}
+        </Button>
+      )}
 
       <Sheet open={open} onClose={() => setOpen(false)} title={mode === 'photo' ? 'Новый момент' : 'Голосовая заметка'}>
         <div className="flex flex-col gap-3">
