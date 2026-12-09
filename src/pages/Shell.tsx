@@ -18,6 +18,8 @@ import Garden, { useGardenSync } from '../components/Garden';
 import { lazy, Suspense } from 'react';
 import DateIdeas from '../components/DateIdeas';
 import Boredom from '../components/Boredom';
+import Joys from '../components/Joys';
+import Wishlist from '../components/Wishlist';
 import NightNote from '../components/NightNote';
 import Notifier from '../components/Notifier';
 import NotifyPrompt from '../components/NotifyPrompt';
@@ -88,10 +90,16 @@ export default function Shell() {
                   <Board />
                 </>
               )}
-              {tab === 'question' && <Daily />}
+              {tab === 'question' && (
+                <>
+                  <Daily />
+                  <Joys />
+                </>
+              )}
               {tab === 'ideas' && (
                 <>
                   <DateIdeas />
+                  <Wishlist />
                   <Boredom />
                 </>
               )}

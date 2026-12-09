@@ -108,6 +108,15 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      // Список желаний на встречу: обновить (отметить) может любой из пары, но только поле done
+      match /wishes/{wid} {
+        allow read: if isPairMember(pairId);
+        allow create: if isPairMember(pairId) && request.resource.data.authorId == request.auth.uid;
+        allow update: if isPairMember(pairId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done']);
+        allow delete: if isPairMember(pairId) && resource.data.authorId == request.auth.uid;
+      }
+
       // Места на общей карте
       match /places/{placeId} {
         allow read: if isPairMember(pairId);
