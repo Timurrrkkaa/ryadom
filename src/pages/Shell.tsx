@@ -4,7 +4,7 @@ import { signOut } from 'firebase/auth';
 import { Heart, Images, LogOut, MessageCircle, Settings, Sparkles } from 'lucide-react';
 import { auth } from '../lib/firebase';
 import { useApp } from '../context/AppContext';
-import { useNow } from '../lib/hooks';
+import { hapticDiagnose, useNow } from '../lib/hooks';
 import { syncPush } from '../lib/push';
 import { browserTz, hourIn, phaseFor } from '../lib/time';
 import Atmosphere, { PHASE_STYLE } from '../components/Atmosphere';
@@ -37,6 +37,7 @@ export default function Shell() {
   const now = useNow(30_000);
   const [tab, setTab] = useState<Tab>('today');
   const [settings, setSettings] = useState(false);
+  const [hapticLines, setHapticLines] = useState<string[] | null>(null);
   useGardenSync();
 
   // Если уведомления разрешены — держим push-подписку устройства актуальной
@@ -111,6 +112,18 @@ export default function Shell() {
           <div>
             <div className="mb-3 text-sm opacity-60">Уведомления</div>
             <NotifyPrompt compact />
+          </div>
+          <div className="flex flex-col gap-3">
+            <Button variant="soft" onClick={() => setHapticLines(hapticDiagnose())}>
+              📳 Проверить вибрацию
+            </Button>
+            {hapticLines && (
+              <ul className="flex flex-col gap-1 rounded-2xl bg-black/5 p-3 text-xs dark:bg-white/10">
+                {hapticLines.map((l, i) => (
+                  <li key={i}>{l}</li>
+                ))}
+              </ul>
+            )}
           </div>
           {pair && (
             <div>

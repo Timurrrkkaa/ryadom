@@ -57,3 +57,20 @@ export function vibrate(pattern: number | number[]) {
     /* нет вибрации — остаётся визуальный отклик */
   }
 }
+
+/** Проверка вибрации для экрана настроек: что умеет устройство + пробная вибрация (вызывать из нажатия). */
+export function hapticDiagnose(): string[] {
+  const ua = navigator.userAgent;
+  const isIos = /iP(hone|ad|od)/.test(ua);
+  const m = /OS (\d+)[_.](\d+)/.exec(ua);
+  const standalone =
+    window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+  const out = [
+    `Устройство: ${isIos ? `iPhone/iPad${m ? `, iOS ${m[1]}.${m[2]}` : ''}` : /Android/.test(ua) ? 'Android' : 'другое'}`,
+    `Vibration API: ${'vibrate' in navigator ? 'есть' : 'нет'}`,
+    `Открыто как приложение с экрана «Домой»: ${standalone ? 'да' : 'нет'}`,
+  ];
+  vibrate([200, 100, 200]);
+  out.push('Пробная вибрация отправлена — почувствовал(а)?');
+  return out;
+}
