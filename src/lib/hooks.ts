@@ -46,6 +46,9 @@ function iosTick() {
   document.head.removeChild(label);
 }
 
+/** Настоящая вибрация есть (Android); на iPhone — только «тик» внутри касания. */
+export const hasVibrationApi = typeof navigator !== 'undefined' && 'vibrate' in navigator;
+
 export function vibrate(pattern: number | number[]) {
   try {
     if ('vibrate' in navigator) {

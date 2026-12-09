@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Heart } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { useApp } from '../context/AppContext';
-import { vibrate } from '../lib/hooks';
+import { hasVibrationApi, vibrate } from '../lib/hooks';
 import { notifyPartner } from '../lib/push';
 import { dateKeyUTC } from '../lib/time';
 import { Card } from './ui';
@@ -71,7 +71,7 @@ export default function Pulse() {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     point(e);
     setHolding(true);
-    vibrate(20);
+    if (hasVibrationApi) vibrate(20);
     const today = dateKeyUTC();
     send({
       pulseCountToday: pair.pulseDateKey === today ? increment(1) : 1,
@@ -81,7 +81,7 @@ export default function Pulse() {
     beat.current = setInterval(() => {
       send();
       addWave(pos.current.x, pos.current.y, true);
-      vibrate(12);
+      if (hasVibrationApi) vibrate(12);
     }, 800);
   }
 
@@ -92,7 +92,7 @@ export default function Pulse() {
   function stop() {
     if (!holding) return;
     setHolding(false);
-    vibrate(15);
+    if (hasVibrationApi) vibrate(15);
     clearInterval(beat.current);
     if (pairRef) updateDoc(pairRef, { livePulse: null }).catch(() => {});
   }
@@ -110,6 +110,13 @@ export default function Pulse() {
         onPointerMove={move}
         onPointerUp={stop}
         onPointerCancel={stop}
+        // iPhone: «тик» срабатывает только из событий касания/клика, не из pointer-событий
+        onTouchStart={() => {
+          if (!hasVibrationApi) vibrate(20);
+        }}
+        onClick={() => {
+          if (!hasVibrationApi) vibrate(15);
+        }}
         onContextMenu={(e) => e.preventDefault()}
       >
         <AnimatePresence>
