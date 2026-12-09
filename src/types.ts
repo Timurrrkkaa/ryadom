@@ -74,6 +74,9 @@ export interface Moment {
   caption: string | null;
   locationCity: string;
   durationSec?: number;
+  /** dateKey, если это «кадр дня» для сплит-открытки (в общем архиве не показывается) */
+  split?: string;
+  temp?: number | null;
   createdAt: Timestamp | null;
 }
 
