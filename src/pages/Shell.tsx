@@ -16,13 +16,10 @@ import Daily from '../components/Daily';
 import Moments from '../components/Moments';
 import Garden, { useGardenSync } from '../components/Garden';
 import { lazy, Suspense } from 'react';
-import DateIdeas from '../components/DateIdeas';
-import Boredom from '../components/Boredom';
+import IdeasTab from '../components/IdeasTab';
 import Joys from '../components/Joys';
 import SplitDay from '../components/SplitDay';
 import Wishlist from '../components/Wishlist';
-import WatchParty from '../components/WatchParty';
-import Bingo from '../components/Bingo';
 import NightNote from '../components/NightNote';
 import Notifier from '../components/Notifier';
 import NotifyPrompt from '../components/NotifyPrompt';
@@ -104,14 +101,7 @@ export default function Shell() {
                   <Joys />
                 </>
               )}
-              {tab === 'ideas' && (
-                <>
-                  <WatchParty />
-                  <Bingo />
-                  <DateIdeas />
-                  <Boredom />
-                </>
-              )}
+              {tab === 'ideas' && <IdeasTab />}
               {tab === 'map' && (
                 <>
                   <Suspense fallback={null}>
