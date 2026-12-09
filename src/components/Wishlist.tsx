@@ -67,7 +67,7 @@ export default function Wishlist() {
   return (
     <Card className="flex flex-col gap-3 p-4">
       <div>
-        <div className="text-xs uppercase tracking-widest opacity-50">Список на встречу</div>
+        <div className="eyebrow">Список на встречу</div>
         <p className="mt-1 text-sm opacity-70">Маленькие вещи, которые хочется сделать вместе. Отмечайте, когда сбылось.</p>
       </div>
       <form onSubmit={add} className="flex gap-2">

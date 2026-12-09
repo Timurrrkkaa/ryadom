@@ -101,7 +101,7 @@ export default function Daily() {
   return (
     <div className="flex flex-col gap-4">
       <Card className="p-6">
-        <div className="text-xs uppercase tracking-widest opacity-50">{CATEGORY_LABEL[q.category]} · вопрос дня</div>
+        <div className="eyebrow">{CATEGORY_LABEL[q.category]} · вопрос дня</div>
         <h2 className="mt-3 text-2xl font-medium leading-snug">{q.text}</h2>
       </Card>
 

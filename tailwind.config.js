@@ -5,6 +5,7 @@ export default {
   theme: {
     extend: {
       boxShadow: { soft: '0 10px 40px -12px rgba(40,30,60,.25)' },
+      fontFamily: { display: ['"Lora Variable"', 'Georgia', 'serif'] },
     },
   },
   plugins: [],

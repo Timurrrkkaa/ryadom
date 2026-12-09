@@ -145,7 +145,7 @@ export default function SplitDay() {
   return (
     <Card className="flex flex-col gap-3 p-4">
       <div>
-        <div className="text-xs uppercase tracking-widest opacity-50">Кадр дня</div>
+        <div className="eyebrow">Кадр дня</div>
         <p className="mt-1 text-sm opacity-70">
           Небо, вид из окна или утренний кофе. Когда будут оба кадра, склеим их в одну открытку.
         </p>

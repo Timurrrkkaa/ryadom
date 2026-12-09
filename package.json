@@ -9,6 +9,8 @@
     "preview": "vite preview --host"
   },
   "dependencies": {
+    "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
     "firebase": "^13.4.0",
     "framer-motion": "^15.0.1",
     "leaflet": "^1.9.4",

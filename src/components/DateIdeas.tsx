@@ -98,7 +98,7 @@ export default function DateIdeas() {
   return (
     <div className="flex flex-col gap-4">
       <Card className="p-5">
-        <div className="mb-1 text-xs uppercase tracking-widest opacity-50">Свидание на расстоянии</div>
+        <div className="mb-1 eyebrow">Свидание на расстоянии</div>
         <p className="text-sm opacity-70">Когда «ну как дела?» уже не хватает — крутани колесо идей.</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {FILTERS.map(([k, label]) => (

@@ -119,7 +119,7 @@ export default function PlacesMap() {
   return (
     <Card className="flex flex-col gap-3 p-4">
       <div className="flex items-baseline justify-between">
-        <div className="text-xs uppercase tracking-widest opacity-50">Наша карта</div>
+        <div className="eyebrow">Наша карта</div>
         {km > 0 && <div className="text-xs opacity-60">между вами {formatKm(km)}</div>}
       </div>
       <div ref={elRef} className="h-64 w-full overflow-hidden rounded-2xl" style={{ zIndex: 0 }} />

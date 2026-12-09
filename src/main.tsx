@@ -2,6 +2,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { AppProvider } from './context/AppContext';
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/lora';
 import './index.css';
 
 // Ссылка-приглашение вида /?join=K7M9P2 — запоминаем код до входа/регистрации.

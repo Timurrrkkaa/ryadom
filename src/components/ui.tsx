@@ -5,7 +5,7 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react
 export function Card({ className = '', children }: { className?: string; children: ReactNode }) {
   return (
     <div
-      className={`rounded-3xl border border-white/40 bg-white/55 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-white/10 ${className}`}
+      className={`glass rounded-[1.75rem] ${className}`}
     >
       {children}
     </div>
@@ -20,15 +20,16 @@ export function Button({
   ...p
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'soft' | 'ghost'; loading?: boolean }) {
   const v = {
-    primary: 'bg-stone-900 text-white dark:bg-white dark:text-stone-900',
-    soft: 'bg-black/5 dark:bg-white/10',
+    primary:
+      'bg-gradient-to-b from-stone-700 to-stone-900 text-white shadow-[0_8px_20px_-8px_rgba(30,20,50,.55)] dark:from-white dark:to-stone-200 dark:text-stone-900',
+    soft: 'bg-black/[.06] ring-1 ring-inset ring-black/[.04] dark:bg-white/10 dark:ring-white/10',
     ghost: 'bg-transparent',
   }[variant];
   return (
     <button
       {...p}
       disabled={p.disabled || loading}
-      className={`flex select-none items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-base font-medium transition active:scale-[.97] disabled:opacity-50 ${v} ${className}`}
+      className={`flex select-none items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-[15px] font-semibold transition active:scale-[.97] disabled:opacity-50 ${v} ${className}`}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
       {children}
@@ -37,7 +38,7 @@ export function Button({
 }
 
 export const inputCls =
-  'w-full rounded-2xl bg-black/5 px-4 py-3.5 text-base outline-none placeholder:text-stone-400 focus:ring-2 focus:ring-stone-400/40 dark:bg-white/10';
+  'w-full rounded-2xl bg-black/[.05] px-4 py-3.5 text-base outline-none ring-1 ring-inset ring-black/[.05] placeholder:text-stone-400 focus:bg-white/60 focus:ring-2 focus:ring-rose-300/60 dark:bg-white/10 dark:ring-white/10 dark:focus:bg-white/15';
 
 export function Input(p: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...p} className={`${inputCls} ${p.className ?? ''}`} />;

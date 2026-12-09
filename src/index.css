@@ -13,7 +13,8 @@ body {
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
-  font-family: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Manrope Variable', ui-rounded, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: -0.005em;
   background: #fbf8f4;
 }
 
@@ -40,7 +41,31 @@ img {
   -webkit-touch-callout: none;
 }
 
+@layer components {
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.16em] opacity-55;
+  }
+  .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.46));
+    border: 1px solid rgba(255,255,255,.7);
+    box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 12px 36px -14px rgba(60,40,90,.28);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    backdrop-filter: blur(22px) saturate(1.3);
+  }
+  .dark .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.05));
+    border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 14px 40px -16px rgba(0,0,0,.6);
+  }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6%, -4%, 0) scale(1.12); }
+}
+
 @layer utilities {
+  .font-display { font-family: 'Lora Variable', Georgia, serif; }
   .pt-safe { padding-top: env(safe-area-inset-top); }
   .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
   .pb-sheet { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }

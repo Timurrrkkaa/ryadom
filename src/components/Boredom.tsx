@@ -84,7 +84,7 @@ export default function Boredom() {
     <>
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex items-baseline justify-between">
-          <div className="text-xs uppercase tracking-widest opacity-50">Выбери одно из двух</div>
+          <div className="eyebrow">Выбери одно из двух</div>
           {done.length > 0 && <div className="text-xs opacity-60">Совпали: {same} из {done.length}</div>}
         </div>
         {cur != null ? (
@@ -123,7 +123,7 @@ export default function Boredom() {
       </Card>
 
       <Card className="flex flex-col gap-3 p-4">
-        <div className="text-xs uppercase tracking-widest opacity-50">Вызов недели</div>
+        <div className="eyebrow">Вызов недели</div>
         <div>
           <div className="text-lg font-semibold">{ch.title}</div>
           <p className="text-sm opacity-70">{ch.hint}</p>

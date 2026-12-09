@@ -65,8 +65,11 @@ export default function Shell() {
 
       <div className="pt-safe mx-auto flex h-full max-w-md flex-col">
         <header className="flex items-center justify-between px-5 pb-2 pt-4">
-          <h1 className="text-xl font-semibold tracking-tight">{partner ? partner.name : 'Рядом'}</h1>
-          <button onClick={() => setSettings(true)} className="rounded-full bg-white/50 p-2.5 backdrop-blur dark:bg-white/10" aria-label="Настройки">
+          <div>
+            <div className="eyebrow">Рядом с</div>
+            <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight">{partner ? partner.name : 'Рядом'}</h1>
+          </div>
+          <button onClick={() => setSettings(true)} className="glass rounded-full p-3" aria-label="Настройки">
             <Settings className="h-5 w-5" />
           </button>
         </header>
@@ -119,14 +122,22 @@ export default function Shell() {
         </main>
 
         <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-5">
-          <div className="mb-3 grid grid-cols-5 rounded-3xl border border-white/40 bg-white/60 p-1.5 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
+          <div className="glass mb-3 grid grid-cols-5 rounded-[1.75rem] p-1.5">
             {TABS.map(([k, Icon, label]) => (
               <button
                 key={k}
                 onClick={() => setTab(k)}
-                className={`flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] transition ${tab === k ? 'bg-white shadow-sm dark:bg-white/20' : 'opacity-60'}`}
+                className={`relative flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[10.5px] font-semibold transition ${tab === k ? '' : 'opacity-55'}`}
               >
-                <Icon className="h-5 w-5" /> {label}
+                {tab === k && (
+                  <motion.span
+                    layoutId="navpill"
+                    className="absolute inset-0 rounded-2xl bg-white shadow-[0_6px_16px_-6px_rgba(60,40,90,.35)] dark:bg-white/20"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <Icon className="relative h-5 w-5" strokeWidth={tab === k ? 2.4 : 1.8} />
+                <span className="relative">{label}</span>
               </button>
             ))}
           </div>

@@ -68,7 +68,7 @@ export default function Joys() {
 
   return (
     <Card className="flex flex-col gap-3 p-4">
-      <div className="text-xs uppercase tracking-widest opacity-50">Как прошёл день</div>
+      <div className="eyebrow">Как прошёл день</div>
       {!mine ? (
         <>
           <textarea

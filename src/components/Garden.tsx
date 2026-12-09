@@ -122,7 +122,7 @@ export default function Garden() {
     <Card className="flex items-center gap-4 p-4">
       <Plant growth={growth} asleep={asleep} />
       <div className="min-w-0">
-        <div className="text-xs uppercase tracking-widest opacity-50">Общий росток</div>
+        <div className="eyebrow">Общий росток</div>
         <div className="mt-1 text-xl font-light">
           {growth === 0 ? 'Семечко' : `${growth} ${growth % 10 === 1 && growth % 100 !== 11 ? 'день' : growth % 10 >= 2 && growth % 10 <= 4 && (growth % 100 < 12 || growth % 100 > 14) ? 'дня' : 'дней'} вместе`}
         </div>
