@@ -59,7 +59,7 @@ export default function Shell() {
   const dark = PHASE_STYLE[phase].dark;
 
   return (
-    <div className={`${dark ? 'dark' : ''} h-full text-stone-800 transition-colors duration-1000 dark:text-stone-100`}>
+    <div className={`${dark ? 'dark text-stone-100' : 'text-stone-800'} h-full transition-colors duration-1000`}>
       <Atmosphere phase={phase} />
       <Notifier tab={tab} />
 
