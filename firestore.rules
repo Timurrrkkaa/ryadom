@@ -117,6 +117,11 @@ service cloud.firestore {
         allow delete: if isPairMember(pairId) && resource.data.authorId == request.auth.uid;
       }
 
+      // Совместный кинозал: один документ watch/current, обновляют оба
+      match /watch/{wid} {
+        allow read, create, update, delete: if isPairMember(pairId);
+      }
+
       // Места на общей карте
       match /places/{placeId} {
         allow read: if isPairMember(pairId);

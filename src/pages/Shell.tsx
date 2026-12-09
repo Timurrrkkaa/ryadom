@@ -21,6 +21,7 @@ import Boredom from '../components/Boredom';
 import Joys from '../components/Joys';
 import SplitDay from '../components/SplitDay';
 import Wishlist from '../components/Wishlist';
+import WatchParty from '../components/WatchParty';
 import NightNote from '../components/NightNote';
 import Notifier from '../components/Notifier';
 import NotifyPrompt from '../components/NotifyPrompt';
@@ -104,6 +105,7 @@ export default function Shell() {
               )}
               {tab === 'ideas' && (
                 <>
+                  <WatchParty />
                   <DateIdeas />
                   <Boredom />
                 </>
