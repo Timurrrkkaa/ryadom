@@ -15,13 +15,17 @@ import Board from '../components/Board';
 import Daily from '../components/Daily';
 import Moments from '../components/Moments';
 import Garden, { useGardenSync } from '../components/Garden';
+import { lazy, Suspense } from 'react';
 import DateIdeas from '../components/DateIdeas';
+import Boredom from '../components/Boredom';
 import NightNote from '../components/NightNote';
 import Notifier from '../components/Notifier';
 import NotifyPrompt from '../components/NotifyPrompt';
 import ProfileForm from '../components/ProfileForm';
 import InviteCard from '../components/InviteCard';
 import { Button, Sheet } from '../components/ui';
+
+const PlacesMap = lazy(() => import('../components/PlacesMap'));
 
 type Tab = 'today' | 'question' | 'ideas' | 'archive';
 
@@ -85,8 +89,20 @@ export default function Shell() {
                 </>
               )}
               {tab === 'question' && <Daily />}
-              {tab === 'ideas' && <DateIdeas />}
-              {tab === 'archive' && <Moments />}
+              {tab === 'ideas' && (
+                <>
+                  <DateIdeas />
+                  <Boredom />
+                </>
+              )}
+              {tab === 'archive' && (
+                <>
+                  <Suspense fallback={null}>
+                    <PlacesMap />
+                  </Suspense>
+                  <Moments />
+                </>
+              )}
             </motion.div>
           </AnimatePresence>
         </main>

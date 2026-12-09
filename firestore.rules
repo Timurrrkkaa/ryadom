@@ -94,6 +94,27 @@ service cloud.firestore {
         allow delete: if isPairMember(pairId) && resource.data.authorId == request.auth.uid;
         allow update: if false;
       }
+
+      // Карточки «выбери одно из двух» (create-only) и недельный вызов (свой doc можно обновлять)
+      match /rituals/{rid} {
+        allow read: if isPairMember(pairId);
+        allow create: if isPairMember(pairId)
+          && request.resource.data.userId == request.auth.uid
+          && rid.matches('.*_' + request.auth.uid);
+        allow update: if isPairMember(pairId)
+          && resource.data.kind == 'challenge'
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.userId == request.auth.uid;
+        allow delete: if false;
+      }
+
+      // Места на общей карте
+      match /places/{placeId} {
+        allow read: if isPairMember(pairId);
+        allow create: if isPairMember(pairId) && request.resource.data.authorId == request.auth.uid;
+        allow delete: if isPairMember(pairId) && resource.data.authorId == request.auth.uid;
+        allow update: if false;
+      }
     }
 
     match /questions/{questionId} {
